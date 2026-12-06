@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Take a Token')}"></head>
+<body>
+<div th:replace="~{fragments/common :: userSidebar('token')}"></div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-light d-lg-none me-2" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <h1 class="page-title">Take a Token</h1>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div th:replace="~{fragments/common :: notifBell}"></div>
+            <div class="user-chip">
+                <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">U</div>
+                <div class="d-none d-md-block">
+                    <div class="fw-semibold small" th:text="${user.fullName}">User</div>
+                    <div class="text-muted small" th:text="${user.username}">user</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card card-qf">
+                    <div class="card-header"><i class="bi bi-ticket-perforated"></i> Generate Digital Token</div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Organization</label>
+                            <select id="orgSelect" class="form-select">
+                                <option value="">Select organization…</option>
+                                <option th:each="o : ${organizations}" th:value="${o.id}" th:text="${o.name + (o.location != null ? ' — ' + o.location : '')}">Org</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Service</label>
+                            <select id="serviceSelect" class="form-select" disabled>
+                                <option value="">Select a service…</option>
+                            </select>
+                            <div class="form-text" id="serviceInfo"></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Priority</label>
+                            <div class="d-flex gap-2 flex-wrap" id="priorityGroup">
+                                <input type="radio" class="btn-check" name="priority" id="pNormal" value="NORMAL" checked>
+                                <label class="btn btn-outline-secondary" for="pNormal">Normal</label>
+                                <input type="radio" class="btn-check" name="priority" id="pElderly" value="ELDERLY">
+                                <label class="btn btn-outline-primary" for="pElderly">Elderly</label>
+                                <input type="radio" class="btn-check" name="priority" id="pDisabled" value="DISABLED">
+                                <label class="btn btn-outline-warning" for="pDisabled">Disabled</label>
+                                <input type="radio" class="btn-check" name="priority" id="pEmergency" value="EMERGENCY">
+                                <label class="btn btn-outline-danger" for="pEmergency">Emergency</label>
+                            </div>
+                            <div class="form-text">Priority order: Emergency → Disabled → Elderly → Normal (FIFO within each).</div>
+                        </div>
+                        <button id="generateBtn" class="btn btn-qf btn-lg w-100" disabled>
+                            <span class="spinner-border spinner-border-sm d-none" id="genSpinner"></span>
+                            <i class="bi bi-ticket-perforated"></i> Generate Token
+                        </button>
+                        <div id="genError" class="alert alert-danger mt-3 d-none"></div>
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div id="tokenResult" class="card card-qf token-card mt-4 d-none">
+                    <div class="card-body text-center py-4">
+                        <div class="text-muted">Your Token Number</div>
+                        <div class="token-number" id="resultTokenNumber">—</div>
+                        <div class="text-muted" id="resultService"></div>
+                        <div class="mt-3">
+                            <span class="badge status-badge badge-WAITING">WAITING</span>
+                        </div>
+                        <a th:href="@{/user/dashboard}" class="btn btn-qf mt-3">Go to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<div th:replace="~{fragments/common :: sidebarToggle}"></div>
+<script th:src="@{/js/notifications.js}"></script>
+<script th:src="@{/js/take-token.js}"></script>
+</body>
+</html>

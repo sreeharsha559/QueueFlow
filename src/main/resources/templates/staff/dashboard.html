@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Staff Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/common :: staffSidebar('dashboard')}"></div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-light d-lg-none me-2" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <h1 class="page-title">Staff Dashboard</h1>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-success small fw-semibold d-none d-md-inline"><span class="live-dot"></span>Live</span>
+            <div th:replace="~{fragments/common :: notifBell}"></div>
+            <div class="user-chip">
+                <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">S</div>
+                <div class="d-none d-md-block">
+                    <div class="fw-semibold small" th:text="${user.fullName}">Staff</div>
+                    <div class="text-muted small" th:text="${user.username}">staff</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <!-- Organization banner -->
+        <div class="alert alert-light border d-flex align-items-center gap-2" id="orgBanner">
+            <i class="bi bi-hospital text-primary"></i>
+            <span id="orgName" class="fw-semibold">—</span>
+            <span class="text-muted" id="orgLocation"></span>
+        </div>
+
+        <!-- Counter cards -->
+        <h6 class="text-muted text-uppercase fw-bold mb-2">My Counters</h6>
+        <div class="row g-3 mb-4" id="counterCards">
+            <div class="col-12"><div class="empty-state"><i class="bi bi-pc-display"></i>No counters assigned to you.</div></div>
+        </div>
+
+        <!-- Queue management -->
+        <div class="card card-qf">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-list-ol"></i> Waiting Queues</span>
+                <div class="d-flex gap-2 align-items-center">
+                    <label class="small text-muted mb-0">Acting counter:</label>
+                    <select id="actingCounter" class="form-select form-select-sm" style="width:auto"></select>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-3" id="serviceTabs"></ul>
+                <div class="table-responsive">
+                    <table class="table table-hover queue-table align-middle mb-0">
+                        <thead><tr>
+                            <th>Pos</th><th>Token</th><th>User</th><th>Service</th>
+                            <th>Priority</th><th>Waited</th><th class="text-end">Action</th>
+                        </tr></thead>
+                        <tbody id="queueBody">
+                            <tr><td colspan="7" class="text-center text-muted py-4">Select a service</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button id="callNextBtn" class="btn btn-qf">
+                        <i class="bi bi-megaphone"></i> CALL NEXT
+                    </button>
+                    <span class="text-muted small align-self-center" id="queueHint"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<div th:replace="~{fragments/common :: sidebarToggle}"></div>
+<script th:src="@{/js/notifications.js}"></script>
+<script th:src="@{/js/staff-dashboard.js}"></script>
+</body>
+</html>

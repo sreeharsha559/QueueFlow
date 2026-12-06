@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Organizations')}"></head>
+<body>
+<div th:replace="~{fragments/common :: adminSidebar('orgs')}"></div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-light d-lg-none me-2" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <h1 class="page-title">Organization Management</h1>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div th:replace="~{fragments/common :: notifBell}"></div>
+            <div class="user-chip">
+                <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">A</div>
+                <div class="d-none d-md-block">
+                    <div class="fw-semibold small" th:text="${user.fullName}">Admin</div>
+                    <div class="text-muted small" th:text="${user.username}">admin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <div class="card card-qf mb-4">
+            <div class="card-header"><i class="bi bi-plus-circle"></i> Add / Edit Organization</div>
+            <div class="card-body">
+                <form th:action="@{/admin/organizations/save}" method="post" class="row g-3">
+                    <input type="hidden" name="id" id="orgId">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Name</label>
+                        <input name="name" id="orgName" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Location</label>
+                        <input name="location" id="orgLocation" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <input name="description" id="orgDesc" class="form-control">
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button class="btn btn-qf w-100">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-qf">
+            <div class="card-header"><i class="bi bi-hospital"></i> Organizations</div>
+            <div class="table-responsive">
+                <table class="table table-hover queue-table mb-0">
+                    <thead><tr><th>Name</th><th>Location</th><th>Description</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="o : ${organizations}">
+                            <td class="fw-semibold" th:text="${o.name}">Org</td>
+                            <td th:text="${o.location}">—</td>
+                            <td th:text="${o.description}">—</td>
+                            <td><span class="badge" th:classappend="${o.active} ? 'bg-success' : 'bg-secondary'" th:text="${o.active} ? 'Active' : 'Inactive'"></span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary edit-org"
+                                        th:attr="data-id=${o.id},data-name=${o.name},data-location=${o.location},data-desc=${o.description}">Edit</button>
+                                <form th:action="@{/admin/organizations/{id}/toggle(id=${o.id})}" method="post" class="d-inline">
+                                    <button class="btn btn-sm" th:classappend="${o.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                            th:text="${o.active} ? 'Deactivate' : 'Activate'"></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(organizations)}"><td colspan="5" class="text-center text-muted py-4">No organizations yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<div th:replace="~{fragments/common :: sidebarToggle}"></div>
+<script th:src="@{/js/notifications.js}"></script>
+<script>
+    document.querySelectorAll('.edit-org').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('orgId').value = btn.dataset.id;
+            document.getElementById('orgName').value = btn.dataset.name;
+            document.getElementById('orgLocation').value = btn.dataset.location || '';
+            document.getElementById('orgDesc').value = btn.dataset.desc || '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Build output
+target/
+
+# Maven wrapper jar is kept, but local maven config is not
+.mvn/maven.config
+.mvn/jvm.config
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+nbproject/
+out/
+bin/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Env / secrets — never commit real credentials
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+logs/
+
+# DB dumps / backups
+*.sql
+dump.sql
+backup/

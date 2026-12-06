@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Service Management')}"></head>
+<body>
+<div th:replace="~{fragments/common :: adminSidebar('services')}"></div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-light d-lg-none me-2" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <h1 class="page-title">Service Management</h1>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div th:replace="~{fragments/common :: notifBell}"></div>
+            <div class="user-chip">
+                <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">A</div>
+                <div class="d-none d-md-block">
+                    <div class="fw-semibold small" th:text="${user.fullName}">Admin</div>
+                    <div class="text-muted small" th:text="${user.username}">admin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <div class="card card-qf mb-4">
+            <div class="card-header"><i class="bi bi-plus-circle"></i> Add / Edit Service</div>
+            <div class="card-body">
+                <form th:action="@{/admin/services/save}" method="post" class="row g-3 align-items-end">
+                    <input type="hidden" name="id" id="svcId">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Organization</label>
+                        <select name="orgId" id="svcOrg" class="form-select" required>
+                            <option value="">Select…</option>
+                            <option th:each="o : ${organizations}" th:value="${o.id}" th:text="${o.name}">Org</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Service Name</label>
+                        <input name="name" id="svcName" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Avg Time (min)</label>
+                        <input name="avgServiceTime" id="svcAvg" type="number" min="1" value="10" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <input name="description" id="svcDesc" class="form-control">
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="active" id="svcActive" value="true" checked>
+                            <input type="hidden" name="active" value="false">
+                            <label class="form-check-label small" for="svcActive">Active</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-qf w-100">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-qf">
+            <div class="card-header"><i class="bi bi-list-task"></i> Services</div>
+            <div class="table-responsive">
+                <table class="table table-hover queue-table mb-0">
+                    <thead><tr><th>Service</th><th>Organization</th><th>Avg Time</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="s : ${services}">
+                            <td>
+                                <div class="fw-semibold" th:text="${s.name}">Service</div>
+                                <div class="text-muted small" th:text="${s.description}">desc</div>
+                            </td>
+                            <td th:text="${s.organization.name}">Org</td>
+                            <td th:text="${s.averageServiceTime + ' min'}">10 min</td>
+                            <td><span class="badge" th:classappend="${s.active} ? 'bg-success' : 'bg-secondary'" th:text="${s.active} ? 'Active' : 'Inactive'"></span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary edit-svc"
+                                        th:attr="data-id=${s.id},data-org=${s.organization.id},data-name=${s.name},data-avg=${s.averageServiceTime},data-desc=${s.description},data-active=${s.active}">Edit</button>
+                                <form th:action="@{/admin/services/{id}/toggle(id=${s.id})}" method="post" class="d-inline">
+                                    <button class="btn btn-sm" th:classappend="${s.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                            th:text="${s.active} ? 'Deactivate' : 'Activate'"></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(services)}"><td colspan="5" class="text-center text-muted py-4">No services yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<div th:replace="~{fragments/common :: sidebarToggle}"></div>
+<script th:src="@{/js/notifications.js}"></script>
+<script>
+    document.querySelectorAll('.edit-svc').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('svcId').value = btn.dataset.id;
+            document.getElementById('svcOrg').value = btn.dataset.org;
+            document.getElementById('svcName').value = btn.dataset.name;
+            document.getElementById('svcAvg').value = btn.dataset.avg;
+            document.getElementById('svcDesc').value = btn.dataset.desc || '';
+            document.getElementById('svcActive').checked = btn.dataset.active === 'true';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+</script>
+</body>
+</html>

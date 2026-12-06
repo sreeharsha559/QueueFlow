@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Login')}"></head>
+<body>
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <div class="auth-logo">Queue<span>Flow</span></div>
+                <p class="text-muted mb-0">Smart Digital Queue Management</p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger py-2" role="alert">
+                Invalid username or password. Please try again.
+            </div>
+            <div th:if="${logout}" class="alert alert-success py-2" role="alert">
+                You have been logged out.
+            </div>
+            <div th:if="${param.registered}" class="alert alert-success py-2" role="alert">
+                Registration successful! Please log in.
+            </div>
+            <div th:if="${param.error != null and !error}" class="alert alert-danger py-2" role="alert">
+                Login failed. Please try again.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" name="username" class="form-control" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-qf w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center text-muted mb-0">
+                New here? <a th:href="@{/register}" class="fw-semibold">Create an account</a>
+            </p>
+            <div class="text-center mt-3 small text-muted">
+                Demo: admin / admin123 &nbsp;·&nbsp; staff / staff123 &nbsp;·&nbsp; user / user123
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

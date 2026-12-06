@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Admin Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/common :: adminSidebar('dashboard')}"></div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-light d-lg-none me-2" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <h1 class="page-title">Admin Dashboard</h1>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div th:replace="~{fragments/common :: notifBell}"></div>
+            <div class="user-chip">
+                <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">A</div>
+                <div class="d-none d-md-block">
+                    <div class="fw-semibold small" th:text="${user.fullName}">Admin</div>
+                    <div class="text-muted small" th:text="${user.username}">admin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- Stat cards -->
+        <div class="row g-3 mb-4" id="statCards">
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+                <div class="stat-value" th:text="${stats.totalUsers}">0</div>
+                <div class="stat-label">Total Users</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-person-check"></i></div>
+                <div class="stat-value" th:text="${stats.activeUsers}">0</div>
+                <div class="stat-label">Active Users</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-hospital"></i></div>
+                <div class="stat-value" th:text="${stats.totalOrganizations}">0</div>
+                <div class="stat-label">Organizations</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-list-task"></i></div>
+                <div class="stat-value" th:text="${stats.activeServices}">0</div>
+                <div class="stat-label">Active Services</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-pc-display"></i></div>
+                <div class="stat-value" th:text="${stats.totalCounters}">0</div>
+                <div class="stat-label">Counters</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value" th:text="${stats.availableCounters}">0</div>
+                <div class="stat-label">Available Now</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-ticket-perforated"></i></div>
+                <div class="stat-value" th:text="${stats.tokensToday}">0</div>
+                <div class="stat-label">Tokens Today</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-flag-checkered"></i></div>
+                <div class="stat-value" th:text="${stats.completedToday}">0</div>
+                <div class="stat-label">Completed Today</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-value" th:text="${stats.waitingNow}">0</div>
+                <div class="stat-label">Waiting Now</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-skip-forward"></i></div>
+                <div class="stat-value" th:text="${stats.skippedToday}">0</div>
+                <div class="stat-label">Skipped Today</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-clock"></i></div>
+                <div class="stat-value"><span th:text="${stats.avgWaitMinutesToday}">0</span><small class="fs-6 text-muted"> min</small></div>
+                <div class="stat-label">Avg Wait Today</div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-graph-up"></i></div>
+                <div class="stat-value"><span th:text="${stats.completionRate}">0</span><small class="fs-6 text-muted">%</small></div>
+                <div class="stat-label">Completion Rate</div></div></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8"><div class="card card-qf h-100">
+                <div class="card-header">Tokens per Day (last 7 days)</div>
+                <div class="card-body"><canvas id="chartPerDay" height="110"></canvas></div>
+            </div></div>
+            <div class="col-lg-4"><div class="card card-qf h-100">
+                <div class="card-header">Tokens by Service (last 7 days)</div>
+                <div class="card-body"><canvas id="chartByService" height="200"></canvas></div>
+            </div></div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6"><div class="card card-qf">
+                <div class="card-header">Peak Hours Today</div>
+                <div class="card-body"><canvas id="chartByHour" height="120"></canvas></div>
+            </div></div>
+            <div class="col-lg-6"><div class="card card-qf">
+                <div class="card-header">Live Queue Snapshot by Organization</div>
+                <div class="card-body p-0">
+                    <table class="table queue-table mb-0">
+                        <thead><tr><th>Organization</th><th>Waiting</th><th>Serving</th><th>Available Counters</th></tr></thead>
+                        <tbody>
+                            <tr th:each="o : ${stats.orgQueues}">
+                                <td class="fw-semibold" th:text="${o.name}">Org</td>
+                                <td th:text="${o.waiting}">0</td>
+                                <td th:text="${o.serving}">0</td>
+                                <td th:text="${o.counters}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(stats.orgQueues)}"><td colspan="4" class="text-center text-muted py-3">No organizations</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<div th:replace="~{fragments/common :: sidebarToggle}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    window.__stats = /*[[${stats}]]*/ {};
+</script>
+<script th:src="@{/js/admin-dashboard.js}"></script>
+<script th:src="@{/js/notifications.js}"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('User Management')}"></head>
+<body>
+<div th:replace="~{fragments/common :: adminSidebar('users')}"></div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-light d-lg-none me-2" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <h1 class="page-title">User Management</h1>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div th:replace="~{fragments/common :: notifBell}"></div>
+            <div class="user-chip">
+                <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">A</div>
+                <div class="d-none d-md-block">
+                    <div class="fw-semibold small" th:text="${user.fullName}">Admin</div>
+                    <div class="text-muted small" th:text="${user.username}">admin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <div class="card card-qf">
+                    <div class="card-header"><i class="bi bi-person-plus"></i> Create User</div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/users/create}" method="post">
+                            <div class="mb-2"><input name="fullName" class="form-control form-control-sm" placeholder="Full name" required></div>
+                            <div class="mb-2"><input name="username" class="form-control form-control-sm" placeholder="Username" required></div>
+                            <div class="mb-2"><input name="password" type="password" class="form-control form-control-sm" placeholder="Password" required minlength="6"></div>
+                            <div class="mb-2"><input name="phone" class="form-control form-control-sm" placeholder="Phone"></div>
+                            <div class="mb-3">
+                                <select name="role" class="form-select form-select-sm">
+                                    <option value="USER">USER</option>
+                                    <option value="STAFF">STAFF</option>
+                                    <option value="ADMIN">ADMIN</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-qf btn-sm w-100">Create</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card card-qf">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-people"></i> All Users</span>
+                        <form th:action="@{/admin/users}" method="get" class="d-flex gap-2">
+                            <input name="q" class="form-control form-control-sm" style="width:200px" placeholder="Search…" th:value="${q}">
+                            <button class="btn btn-sm btn-outline-primary">Search</button>
+                        </form>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover queue-table mb-0">
+                            <thead><tr><th>Name</th><th>Username</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th><th class="text-end">Actions</th></tr></thead>
+                            <tbody>
+                                <tr th:each="u : ${users}">
+                                    <td class="fw-semibold" th:text="${u.fullName}">Name</td>
+                                    <td th:text="${u.username}">user</td>
+                                    <td th:text="${u.phone}">—</td>
+                                    <td>
+                                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-1">
+                                            <select name="role" class="form-select form-select-sm" style="width:auto">
+                                                <option th:each="r : ${T(com.queueflow.enums.Role).values()}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
+                                            </select>
+                                            <button class="btn btn-sm btn-outline-primary">Set</button>
+                                        </form>
+                                    </td>
+                                    <td><span class="badge" th:classappend="${u.active} ? 'bg-success' : 'bg-secondary'" th:text="${u.active} ? 'Active' : 'Inactive'"></span></td>
+                                    <td th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}">date</td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/users/{id}/toggle-active(id=${u.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Toggle active status for [[${u.username}]]?')">
+                                            <button class="btn btn-sm" th:classappend="${u.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                                    th:text="${u.active} ? 'Deactivate' : 'Activate'"></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(users)}"><td colspan="7" class="text-center text-muted py-4">No users found</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<div th:replace="~{fragments/common :: sidebarToggle}"></div>
+<script th:src="@{/js/notifications.js}"></script>
+</body>
+</html>
