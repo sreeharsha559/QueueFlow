@@ -39,6 +39,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ApiResponse.error(msg));
     }
 
+    /** Missing static resources / unknown paths should be 404, not 500. */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    @ResponseBody
+    public ResponseEntity<ApiResponse> handleNotFound(Exception ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error("Resource not found"));
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseBody
     public ResponseEntity<ApiResponse> handleAccessDenied(AccessDeniedException ex) {

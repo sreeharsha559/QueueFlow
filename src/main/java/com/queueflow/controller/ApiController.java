@@ -190,15 +190,17 @@ public class ApiController {
         User user = requireUser();
         requireStaffOrAdmin(user);
         Map<String, Object> data = tokenService.staffDashboardData(user);
-        // convert entity queues to JSON-safe views
+        // convert entity queues to JSON-safe views (null-safe: staff/admin may have no counters)
         @SuppressWarnings("unchecked")
-        Map<Long, List<Token>> queues = (Map<Long, List<Token>>) data.get("queues");
+        Map<Long, List<Token>> queues = data.get("queues") == null
+                ? Map.of() : (Map<Long, List<Token>>) data.get("queues");
         Map<String, Object> out = new LinkedHashMap<>();
         Organization org = (Organization) data.get("organization");
         out.put("organization", org == null ? null : Map.of(
                 "id", org.getId(), "name", org.getName(), "location", org.getLocation()));
         @SuppressWarnings("unchecked")
-        List<Counter> counters = (List<Counter>) data.get("counters");
+        List<Counter> counters = data.get("counters") == null
+                ? List.of() : (List<Counter>) data.get("counters");
         List<Map<String, Object>> counterViews = new ArrayList<>();
         for (Counter c : counters) {
             Map<String, Object> v = new LinkedHashMap<>();
@@ -212,7 +214,8 @@ public class ApiController {
         }
         out.put("counters", counterViews);
         @SuppressWarnings("unchecked")
-        List<QueueService> services = (List<QueueService>) data.get("services");
+        List<QueueService> services = data.get("services") == null
+                ? List.of() : (List<QueueService>) data.get("services");
         List<Map<String, Object>> serviceViews = new ArrayList<>();
         Map<String, List<Map<String, Object>>> queueViews = new LinkedHashMap<>();
         for (QueueService s : services) {
